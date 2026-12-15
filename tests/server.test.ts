@@ -4,6 +4,46 @@ import { randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { join } from 'node:path'
 import { fixture } from './helpers.ts'
+import { makeApp } from '../server/app.ts'
+import { request } from 'node:http'
+import { once } from 'node:events'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+
+test('HTTPS через локальный прокси, проверка адреса и защищенный сеанс', async t => {
+  const directory = mkdtempSync(join(tmpdir(), 'tracker-proxy-'))
+  const host = 'tasks.example.test'
+  const origin = 'https://' + host
+  await assert.rejects(makeApp(directory, 4173, 'http://' + host), /HTTPS/)
+  const server = await makeApp(directory, 4173, origin)
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => { server.close() })
+  const address = server.address()
+  assert.ok(address && typeof address === 'object')
+  const port = address.port
+  function signup(headers: Record<string, string>) {
+    return new Promise<{ status: number, cookies: string }>((resolve, reject) => {
+      const req = request({
+        host: '127.0.0.1', port, path: '/api/auth/sign-up/email', method: 'POST',
+        headers: { host, origin, 'content-type': 'application/json', 'x-real-ip': '192.0.2.1',
+          'x-forwarded-proto': 'https', ...headers }
+      }, res => {
+        res.resume()
+        res.on('end', () => resolve({ status: res.statusCode!, cookies: (res.headers['set-cookie'] ?? []).join(' ') }))
+      })
+      req.on('error', reject)
+      req.end(JSON.stringify({ email: 'demo@example.test', password: randomUUID() }))
+    })
+  }
+  for (const field of ['host', 'origin', 'x-real-ip', 'x-forwarded-proto']) {
+    assert.equal((await signup({ [field]: 'invalid' })).status, 403)
+  }
+  const result = await signup({})
+  assert.equal(result.status, 200)
+  assert.match(result.cookies, /; Secure/i)
+  assert.match(result.cookies, /; HttpOnly/i)
+})
 
 test('Сеансы, изоляция учетных записей, проверка данных и сохранность после перезапуска', async t => {
   const server = await fixture()

@@ -1,6 +1,6 @@
 # Evarise
 
-[Русский](#русский) · [English](#english) · [Агенда / Agenda](docs/agenda.png) · [Канбан / Kanban](docs/kanban.png)
+**[Открыть сайт / Live app](https://evarise.xxxiquet.com/)** · [Русский](#русский) · [English](#english) · [Агенда / Agenda](docs/agenda.png) · [Канбан / Kanban](docs/kanban.png)
 
 **Тестовый проект для отбора на стажировку Vibe Coder.** Evarise помогает планировать личные задачи. В агенде видно, что пора сделать, а на канбан-доске - что уже в работе. Оба вида показывают один список.
 
@@ -17,7 +17,9 @@
 
 ## Русский
 
-### Запуск
+[Открыть Evarise в браузере](https://evarise.xxxiquet.com/). Нажмите "Зарегистрироваться", чтобы создать свой список задач. Для проверки используйте вымышленный адрес и отдельный пароль. Учетные записи и задачи сохраняются на сервере.
+
+### Локальный запуск
 
 Нужны Node.js 24.15 или новее и npm. В папке проекта выполните
 
@@ -41,10 +43,11 @@ npm run dev
 
 Интерфейс на React и TypeScript собирается с помощью Vite. Сервер Node.js проверяет сеанс через Better Auth и сохраняет задачи в SQLite. При чтении и изменении он сверяет владельца задачи с пользователем из сеанса. После успешной записи интерфейс обновляет общий список. Срок - календарная дата по местному времени устройства.
 
-- При первом запуске сервер создает базу `.local/data/tracker.sqlite` и ключ `.local/data/auth.key`. Сохраните оба файла между запусками. Не публикуйте их.
+- При локальном запуске сервер по умолчанию создает базу `.local/data/tracker.sqlite` и ключ `.local/data/auth.key`. Каталог можно изменить через `STATE_DIRECTORY`. Сохраните оба файла между запусками. Не публикуйте их.
 - Пароли хранятся в виде хешей. База не зашифрована. В ней доступны адреса почты, задачи и данные сеансов. Используйте тестовые данные.
 - Сеанс действует до семи дней. "Запомнить меня" сохраняет вход между запусками браузера. Выход завершает сеанс на сервере. Подтверждения почты и восстановления пароля нет.
-- Сервер доступен только на этом компьютере. Для записи нужна связь с ним. Изменения из другой вкладки видны после обновления страницы.
+- Локальная версия работает на этом компьютере. На публичном сайте Caddy принимает HTTPS-запросы и передает их серверу Node.js. Переменная `PUBLIC_ORIGIN` задает адрес сайта с `https://` без пути и завершающего слеша.
+- Для записи нужна связь с сервером. Изменения из другой вкладки видны после обновления страницы.
 
 ### Проверки
 
@@ -62,6 +65,8 @@ npm run test:browser
 OpenAI Codex использовался для разработки интерфейса и сервера, написания тестов, проверки сценариев в Chrome, исправления ошибок и подготовки документации.
 
 ## English
+
+[Open Evarise in your browser](https://evarise.xxxiquet.com/). Select "Зарегистрироваться" (Sign up) to create your own task list. Use a fictional email address and a unique password for testing. The server stores accounts and tasks.
 
 ### Run locally
 
@@ -87,10 +92,11 @@ Open [http://127.0.0.1:4173](http://127.0.0.1:4173) and select "Зарегист
 
 Vite builds the React and TypeScript interface. The Node.js server checks the session with Better Auth and stores tasks in SQLite. It checks task ownership against the session on reads and writes. Both views update from the same list after a successful save. Due dates follow the local calendar on the device.
 
-- On first launch, the server creates `.local/data/tracker.sqlite` and `.local/data/auth.key`. Keep both files between runs and keep them private.
+- By default, the local server creates `.local/data/tracker.sqlite` and `.local/data/auth.key`. Set `STATE_DIRECTORY` to change the data directory. Keep both files between runs and keep them private.
 - Passwords are hashed. The database is unencrypted and contains email addresses, tasks and session data. Use test data.
 - Sessions last up to seven days. "Запомнить меня" (Remember me) keeps you signed in across browser restarts. Signing out ends the session on the server. Email verification and password recovery are unavailable.
-- The server listens on the local machine only. Saving requires a connection to it. Reload the page to see changes made in another tab.
+- The local version runs on your computer. On the public site, Caddy accepts HTTPS requests and forwards them to the Node.js server. Set `PUBLIC_ORIGIN` to the site's HTTPS origin without a path or trailing slash.
+- Saving requires a connection to the server. Reload the page to see changes made in another tab.
 
 ### Tests
 

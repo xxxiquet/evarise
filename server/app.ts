@@ -3,6 +3,7 @@ import { getMigrations } from 'better-auth/db/migration'
 import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
+import { isIP } from 'node:net'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { taskStore } from './tasks.ts'
@@ -45,10 +46,15 @@ function servePage(path: string, res: ServerResponse) {
   res.end(readFileSync('dist' + file))
 }
 
-export async function makeApp(directory: string, port: number) {
-  const origin = 'http://127.0.0.1:' + port
+export async function makeApp(directory: string, port: number, publicOrigin?: string) {
+  const origin = publicOrigin ?? 'http://127.0.0.1:' + port
+  const site = new URL(origin)
+  if (publicOrigin !== undefined && (site.protocol !== 'https:' || site.origin !== origin)) {
+    throw new Error('PUBLIC_ORIGIN must be an HTTPS origin without a path')
+  }
   mkdirSync(directory, { recursive: true, mode: 0o700 })
   const db = new DatabaseSync(join(directory, 'tracker.sqlite'))
+  if (publicOrigin) db.exec('PRAGMA max_page_count = 32768')
   const options = {
     database: db,
     baseURL: origin,
@@ -62,7 +68,10 @@ export async function makeApp(directory: string, port: number) {
     },
     rateLimit: {
       enabled: true,
-      customRules: { '/sign-in/email': { window: 60, max: 5 } }
+      customRules: {
+        '/sign-in/email': { window: 60, max: 5 },
+        '/sign-up/email': { window: 600, max: 5 }
+      }
     },
     logger: { disabled: true }
   }
@@ -77,7 +86,11 @@ export async function makeApp(directory: string, port: number) {
     res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
     const method = req.method!
     const path = req.url!
-    if (req.headers.host !== new URL(origin).host ||
+    // В публичном режиме Caddy заменяет адрес клиента и протокол на свои значения.
+    const client = publicOrigin ? req.headers['x-real-ip'] : req.socket.remoteAddress
+    if (typeof client !== 'string' || !isIP(client) ||
+        (publicOrigin && (req.socket.remoteAddress !== '127.0.0.1' || req.headers['x-forwarded-proto'] !== 'https')) ||
+        req.headers.host !== site.host ||
         (req.headers.origin && req.headers.origin !== origin) ||
         (method !== 'GET' && req.headers.origin !== origin) ||
         req.headers['sec-fetch-site'] === 'cross-site') return json(res, 403)
@@ -90,8 +103,7 @@ export async function makeApp(directory: string, port: number) {
           || email.length > 254 || password.length > 128 || !password)) return json(res, 400)
       headers.set('origin', origin)
       headers.set('content-type', 'application/json')
-      // Локальный сервер без прокси. Берем адрес соединения для счетчика попыток.
-      headers.set('x-forwarded-for', req.socket.remoteAddress!)
+      headers.set('x-forwarded-for', client)
       const response = await auth.handler(new Request(origin + path, {
         method, headers, body: JSON.stringify({ email, password, name: 'Пользователь', rememberMe: rememberMe === true })
       }))
