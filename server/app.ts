@@ -90,8 +90,12 @@ export async function makeApp(directory: string, port: number, publicOrigin?: st
     const client = publicOrigin ? req.headers['x-real-ip'] : req.socket.remoteAddress
     if (typeof client !== 'string' || !isIP(client) ||
         (publicOrigin && (req.socket.remoteAddress !== '127.0.0.1' || req.headers['x-forwarded-proto'] !== 'https')) ||
-        req.headers.host !== site.host ||
-        (req.headers.origin && req.headers.origin !== origin) ||
+        req.headers.host !== site.host) return json(res, 403)
+
+    // По внешней ссылке отдаем только публичную HTML-страницу без данных пользователя.
+    if (method === 'GET' && (path === '/' || path === '/index.html')) return servePage(path, res)
+
+    if ((req.headers.origin && req.headers.origin !== origin) ||
         (method !== 'GET' && req.headers.origin !== origin) ||
         req.headers['sec-fetch-site'] === 'cross-site') return json(res, 403)
     if (!path.startsWith('/api/')) return method === 'GET' ? servePage(path, res) : json(res, 405)

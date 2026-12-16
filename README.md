@@ -1,6 +1,6 @@
 # Evarise
 
-[Русский](#русский) · [English](#english) · [Агенда / Agenda](docs/agenda.png) · [Канбан / Kanban](docs/kanban.png)
+**[Открыть Evarise / Open live app](https://evarise.xxxiquet.com/)** · [Русский](#русский) · [English](#english) · [Технологии](#технологии) · [Technology stack](#technology-stack)
 
 **Тестовый проект для отбора на стажировку Vibe Coder.** Evarise помогает планировать личные задачи. В агенде видно, что пора сделать, а на канбан-доске - что уже в работе. Оба вида показывают один список.
 
@@ -16,6 +16,25 @@
 </details>
 
 ## Русский
+
+[Открыть Evarise в браузере](https://evarise.xxxiquet.com/) · [Агенда](docs/agenda.png) · [Канбан](docs/kanban.png)
+
+Для проверки нажмите "Зарегистрироваться", укажите вымышленный адрес и придумайте отдельный пароль. Задачи сохраняются на сервере. Не вводите личные данные.
+
+### Технологии
+
+| Часть проекта | Что используется |
+| --- | --- |
+| Интерфейс | React, TypeScript, HTML и CSS |
+| Иконки и иллюстрации | Lucide React и встроенная SVG-графика |
+| Сборка и зависимости | Vite и npm |
+| Сервер | Node.js и встроенный модуль `node:http` |
+| Обмен данными | Fetch API и JSON |
+| Регистрация и вход | Better Auth, сеансы с cookie HttpOnly |
+| Хранение данных | SQLite через `node:sqlite` |
+| Автоматические проверки | `node:test` и `node:assert` для логики и сервера, Playwright и Chrome для интерфейса |
+| Развертывание | Виртуальный сервер Timeweb Cloud, Ubuntu, systemd, Caddy и HTTPS с сертификатом Let's Encrypt |
+| Разработка с ИИ | OpenAI Codex |
 
 ### Локальный запуск
 
@@ -63,6 +82,25 @@ npm run test:browser
 OpenAI Codex использовался для разработки интерфейса и сервера, написания тестов, проверки сценариев в Chrome, исправления ошибок и подготовки документации.
 
 ## English
+
+[Open Evarise in your browser](https://evarise.xxxiquet.com/) · [Agenda](docs/agenda.png) · [Kanban](docs/kanban.png)
+
+The interface is in Russian. Select "Зарегистрироваться" (Sign up), use a fictional email address and choose a unique password. Tasks are stored on the server. Please use test data only.
+
+### Technology stack
+
+| Component | Technologies |
+| --- | --- |
+| User interface | React, TypeScript, HTML and CSS |
+| Icons and illustrations | Lucide React and inline SVG |
+| Build and dependencies | Vite and npm |
+| Server | Node.js and the built-in `node:http` module |
+| Client-server communication | Fetch API and JSON |
+| Authentication | Better Auth and sessions with HttpOnly cookies |
+| Storage | SQLite via `node:sqlite` |
+| Automated tests | `node:test` and `node:assert` for application logic and server tests, Playwright and Chrome for browser tests |
+| Deployment | Timeweb Cloud VPS, Ubuntu, systemd, Caddy and HTTPS with a Let's Encrypt certificate |
+| AI-assisted development | OpenAI Codex |
 
 ### Run locally
 

@@ -57,8 +57,20 @@ async function scrollFree() {
 
 try {
   mkdirSync('test-results', { recursive: true })
-  await page.goto(server.origin)
+  // Переход из README на другом сайте. Внешняя страница подменяется локально.
+  await page.route('https://readme.example.test/**', route => route.fulfill({
+    contentType: 'text/html', body: `<a href="${server.origin}/">Evarise</a>`
+  }))
+  await page.goto('https://readme.example.test/')
+  const landing = page.waitForResponse(server.origin + '/')
+  await page.getByRole('link', { name: 'Evarise' }).click()
+  assert.equal((await landing).status(), 200)
   await button('Войти').waitFor()
+  const external = { headers: { 'Sec-Fetch-Site': 'cross-site' } }
+  for (const path of ['/api/session', '/api/tasks']) {
+    assert.equal((await page.request.get(server.origin + path, external)).status(), 403)
+  }
+  console.log('Переход с другого сайта и запрет внешнего доступа к API - OK')
   await screenshot('login')
   await button('Зарегистрироваться').click()
   await credentials(password)
