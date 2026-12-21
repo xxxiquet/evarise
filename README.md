@@ -1,6 +1,6 @@
 # Evarise
 
-**[Открыть Evarise / Open live app](https://evarise.xxxiquet.com/)** · [Русский](#русский) · [English](#english) · [Технологии](#технологии) · [Technology stack](#technology-stack)
+[Русский](#русский) · [English](#english) · [Технологии](#технологии) · [Technology stack](#technology-stack)
 
 **Тестовый проект для отбора на стажировку Vibe Coder.** Evarise помогает планировать личные задачи. В агенде видно, что пора сделать, а на канбан-доске - что уже в работе. Оба вида показывают один список.
 
@@ -17,9 +17,7 @@
 
 ## Русский
 
-[Открыть Evarise в браузере](https://evarise.xxxiquet.com/) · [Агенда](docs/agenda.png) · [Канбан](docs/kanban.png)
-
-Для проверки нажмите "Зарегистрироваться", укажите вымышленный адрес и придумайте отдельный пароль. Задачи сохраняются на сервере. Не вводите личные данные.
+[Локальный запуск](#локальный-запуск) · [Агенда](docs/agenda.png) · [Канбан](docs/kanban.png)
 
 ### Технологии
 
@@ -83,9 +81,7 @@ OpenAI Codex использовался для разработки интерф
 
 ## English
 
-[Open Evarise in your browser](https://evarise.xxxiquet.com/) · [Agenda](docs/agenda.png) · [Kanban](docs/kanban.png)
-
-The interface is in Russian. Select "Зарегистрироваться" (Sign up), use a fictional email address and choose a unique password. Tasks are stored on the server. Please use test data only.
+[Run locally](#run-locally) · [Agenda](docs/agenda.png) · [Kanban](docs/kanban.png)
 
 ### Technology stack
 
